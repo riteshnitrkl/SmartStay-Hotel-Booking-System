@@ -1,0 +1,6 @@
+__pycache__/
+instance/
+*.pyc
+.env
+smartstay.db
+.mypy_cache/

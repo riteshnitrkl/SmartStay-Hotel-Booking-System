@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>About — SMART STAY</title>
+
+  <!-- Tailwind CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; }
+    .glass { background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.55)); backdrop-filter: blur(6px); }
+    .active-link { color: #4F46E5; font-weight:600; border-bottom: 2px solid rgba(79,70,229,0.15); padding-bottom:4px; }
+    .focus-ring:focus { outline: 3px solid rgba(79,70,229,0.15); outline-offset: 3px; }
+    .profile-pulse { transition: transform .22s ease, box-shadow .22s ease; }
+    .profile-pulse:hover { transform: translateY(-6px); box-shadow: 0 18px 36px rgba(2,6,23,0.12); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 glass border-b">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-4">
+        <a href="index.html" class="flex items-center gap-3" aria-label="SMART STAY Home">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-lg font-extrabold">SS</div>
+          <div>
+            <div class="text-lg font-bold leading-tight">SMART STAY</div>
+            <div class="text-xs text-slate-500">Comfort. Simplicity. Trust.</div>
+          </div>
+        </a>
+      </div>
+
+      <nav class="flex items-center gap-5 text-sm" role="navigation">
+        <a id="nav-home" href="index.html" class="text-slate-700 hover:text-indigo-600 focus-ring">Home</a>
+        <a id="nav-about" href="about.html" class="text-slate-700 hover:text-indigo-600 focus-ring">About</a>
+        <a id="nav-bookings" href="booking.html" class="text-slate-700 hover:text-indigo-600 focus-ring">Bookings</a>
+        <button onclick="openBookings()" 
+          class="ml-4 px-4 py-2 rounded-lg font-semibold text-white bg-gradient-to-r from-indigo-600 to-violet-600 shadow hover:shadow-lg hover:scale-[1.03] active:scale-[0.98] transition focus-ring">
+          My Bookings
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white py-16 text-center">
+    <h1 class="text-4xl font-extrabold tracking-tight">About <span class="text-emerald-200">SMART STAY</span></h1>
+    <p class="mt-3 text-lg max-w-2xl mx-auto text-indigo-100">
+      A growing hospitality brand redefining stays across India’s top cities — Mumbai, Delhi, Bengaluru, and Indore.
+    </p>
+  </section>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-6 py-12 space-y-12">
+    <section class="bg-white p-8 rounded-2xl shadow">
+      <h2 class="text-2xl font-bold text-indigo-700">Our Journey</h2>
+      <p class="mt-3 text-slate-700 leading-relaxed">
+        Smart Stay is an online hotel booking web application that provides seamless and trusted booking experiences.
+        We currently operate across four major Indian cities — <strong>Mumbai, Delhi, Bengaluru, and Indore</strong> — with plans to expand globally.
+      </p>
+      <p class="mt-3 text-slate-700 leading-relaxed">
+        Our focus is on offering a culture of hospitality that values comfort, transparency, and memorable guest experiences.
+        Each partnership is built on trust, quality, and service excellence to ensure every stay feels personal and special.
+      </p>
+    </section>
+
+    <!-- Founders -->
+    <section class="bg-white p-8 rounded-2xl shadow">
+      <h2 class="text-2xl font-bold text-indigo-700 mb-4">Meet the Founders</h2>
+      <div class="grid sm:grid-cols-2 md:grid-cols-4 gap-6">
+        <button class="text-left bg-slate-50 rounded-xl p-4 profile-pulse" onclick="openFounder('suvash')">
+          <img src="assets/suvash.jpg" alt="Suvash Chandra Yadav" class="w-24 h-24 rounded-full object-cover border-2 border-white shadow">
+          <div class="mt-2 font-semibold">Suvash Chandra Yadav</div>
+          <div class="text-xs text-slate-500">Founder & Lead Developer</div>
+        </button>
+
+        <button class="text-left bg-slate-50 rounded-xl p-4 profile-pulse" onclick="openFounder('lalson')">
+          <img src="assets/lalson.jpg" alt="Lalson Sunny" class="w-24 h-24 rounded-full object-cover border-2 border-white shadow">
+          <div class="mt-2 font-semibold">Lalson Sunny</div>
+          <div class="text-xs text-slate-500">CTO & Lead Designer</div>
+        </button>
+
+        <button class="text-left bg-slate-50 rounded-xl p-4 profile-pulse" onclick="openFounder('ananthan')">
+          <img src="assets/ananthan.jpg" alt="Ananthan" class="w-24 h-24 rounded-full object-cover border-2 border-white shadow">
+          <div class="mt-2 font-semibold">Ananthan</div>
+          <div class="text-xs text-slate-500">COO & Backend Architect</div>
+        </button>
+
+        <button class="text-left bg-slate-50 rounded-xl p-4 profile-pulse" onclick="openFounder('ishan')">
+          <img src="assets/Ishan.jpg" alt="Ishan Chauhan" class="w-24 h-24 rounded-full object-cover border-2 border-white shadow">
+          <div class="mt-2 font-semibold">Ishan Chauhan</div>
+          <div class="text-xs text-slate-500">Business Head & Backend Engineer</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Vision -->
+    <section class="bg-gradient-to-br from-indigo-600 to-violet-600 text-white p-10 rounded-2xl text-center shadow">
+      <h2 class="text-3xl font-extrabold">Our Vision</h2>
+      <p class="mt-4 text-lg max-w-3xl mx-auto leading-relaxed">
+        Smart Stay’s ambition is to grow into a global hospitality brand known for warmth and reliability.
+        We aim to redefine modern travel by blending comfort, culture, and genuine human connection.
+        With each stay, we strive to celebrate hospitality that feels personal, affordable, and unforgettable.
+      </p>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="mt-12">
+    <div class="max-w-7xl mx-auto px-6 py-6 text-center text-sm text-slate-500 border-t">
+      © 2025 SMART STAY | Built by <span class="text-indigo-600 font-medium">The Internationals</span>
+    </div>
+  </footer>
+
+  <!-- Founder Modal -->
+  <div id="founderModal" class="fixed inset-0 hidden items-center justify-center bg-black/40 z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-lg overflow-hidden p-6">
+      <div class="flex items-start gap-4">
+        <img id="fm-img" src="" class="w-24 h-24 rounded-full object-cover border-2">
+        <div class="flex-1">
+          <h3 id="fm-name" class="text-lg font-bold"></h3>
+          <div id="fm-role" class="text-sm text-slate-500"></div>
+          <p id="fm-bio" class="mt-3 text-slate-700 text-sm leading-relaxed"></p>
+          <div id="fm-extra" class="mt-3 text-sm text-slate-600"></div>
+        </div>
+      </div>
+      <div class="mt-5 text-right">
+        <button onclick="closeFounderModal()" class="px-4 py-2 border rounded-md">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script -->
+  <script>
+    const FOUNDERS = {
+      suvash: {
+        name: "Suvash Chandra Yadav",
+        role: "Founder & Lead Developer",
+        img: "assets/suvash.jpg",
+        bio: "Suvash leads product and development with a focus on elegant, reliable user experiences. Passionate about building practical systems that solve real travel problems, he combines full-stack engineering with product thinking.",
+        extra: `
+          <div class="space-y-1">
+            <div>Facebook:
+              <a href="https://www.facebook.com/suvashchandra.yadav.5/" target="_blank" class="text-indigo-600 hover:underline">/suvashchandra.yadav.5</a>
+            </div>
+            <div>Instagram:
+              <a href="https://www.instagram.com/suvashchandra_official/" target="_blank" class="text-indigo-600 hover:underline">@suvashchandra_official</a>
+            </div>
+            <div>LinkedIn:
+              <a href="https://www.linkedin.com/in/suvash-chandra-yadav/" target="_blank" class="text-indigo-600 hover:underline">/in/suvash-chandra-yadav</a>
+            </div>
+          </div>`
+      },
+      lalson: {
+        name: "Lalson Sunny",
+        role: "CTO & Lead Designer",
+        img: "assets/lalson.jpg",
+        bio: "Lalson defines the creative and technical vision behind SmartStay’s design philosophy. With a deep sense of aesthetics and functionality, he crafts user experiences that are intuitive, elegant, and deeply human-centered. His work ensures that every interaction feels calm, modern, and trustworthy turning complex systems into beautifully simple interfaces.",
+        extra: ""
+      },
+      ananthan: {
+        name: "Ananthan",
+        role: "COO & Backend Architect",
+        img: "assets/ananthan.jpg",
+        bio: "Ananthan is the engineering backbone of SmartStay. He architects robust backend systems that power seamless bookings, data integrity, and performance at scale. With a sharp focus on reliability and integration, he ensures that every operation runs with precision and security.",
+        extra: ""
+      },
+      ishan: {
+        name: "Ishan Chauhan",
+        role: "Business Head & Backend Engineer",
+        img: "assets/Ishan.jpg",
+        bio: "Ishan bridges technology and strategy at SmartStay. He drives business growth while ensuring engineering decisions align with long term goals. With expertise in backend systems and cross-functional leadership, Ishan brings teams together blending innovation, execution, and partnership into a unified vision for SmartStay’s success.",
+        extra: ""
+      }
+    };
+
+    function openFounder(key) {
+      const f = FOUNDERS[key];
+      document.getElementById('fm-name').textContent = f.name;
+      document.getElementById('fm-role').textContent = f.role;
+      document.getElementById('fm-bio').textContent = f.bio;
+      document.getElementById('fm-extra').innerHTML = f.extra || "";
+      document.getElementById('fm-img').src = f.img || "https://via.placeholder.com/150";
+      document.getElementById('founderModal').classList.remove('hidden');
+      document.getElementById('founderModal').classList.add('flex');
+    }
+    function closeFounderModal() {
+      document.getElementById('founderModal').classList.add('hidden');
+    }
+
+    // Active nav highlight
+    (function() { document.getElementById('nav-about')?.classList.add('active-link'); })();
+  </script>
+</body>
+</html>

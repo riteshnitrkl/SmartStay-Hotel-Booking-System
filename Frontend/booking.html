@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bookings — SMART STAY</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial;}
+    .group-header{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:10px;background:#f8fafc;}
+    .muted{color:#6b7280;}
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center font-bold">SS</div>
+          <div><div class="font-semibold">SMART STAY</div><div class="text-xs muted">Comfort. Simplicity. Trust.</div></div>
+        </a>
+      </div>
+      <nav class="text-sm"><a href="index.html" class="text-indigo-600 hover:underline">← Back to Home</a></nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-6">
+    <!-- Login Section (shown when not authenticated) -->
+    <div id="loginSection" class="max-w-md mx-auto mt-12">
+      <div class="bg-white rounded-2xl p-8 shadow-lg">
+        <h2 class="text-2xl font-bold text-center mb-6">Admin Login</h2>
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="loginUsername" class="block text-sm font-medium text-slate-700 mb-1">Admin ID</label>
+            <input id="loginUsername" type="text" required class="w-full rounded-lg border p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter admin ID" autocomplete="username">
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+            <input id="loginPassword" type="password" required class="w-full rounded-lg border p-3 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" placeholder="Enter password" autocomplete="current-password">
+          </div>
+          <div id="loginError" class="text-red-600 text-sm hidden"></div>
+          <button type="submit" class="w-full px-4 py-3 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition">Login</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Bookings Section (shown when authenticated) -->
+    <div id="bookingsSection" class="hidden">
+      <div class="flex items-center justify-between">
+        <div>
+          <h1 class="text-2xl font-bold">My Bookings</h1>
+          <div class="text-sm text-slate-500 mt-1">Logged in as: <span id="adminUsername" class="font-semibold"></span></div>
+        </div>
+        <div class="flex gap-2">
+          <button id="exportCsv" class="px-3 py-2 rounded-md border">Export CSV</button>
+          <button id="clearAll" class="px-3 py-2 rounded-md border">Clear</button>
+          <button id="logoutBtn" class="px-3 py-2 rounded-md border bg-red-50 text-red-600 hover:bg-red-100">Logout</button>
+        </div>
+      </div>
+
+      <div id="summaryCards" class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
+        <div class="bg-white rounded-2xl p-4 shadow"><div class="text-sm muted">Total bookings</div><div id="totalCount" class="text-2xl font-bold mt-2">0</div></div>
+        <div class="bg-white rounded-2xl p-4 shadow"><div class="text-sm muted">Total revenue</div><div id="totalRevenue" class="text-2xl text-indigo-700 font-bold mt-2">₹0</div></div>
+        <div class="bg-white rounded-2xl p-4 shadow"><div class="text-sm muted">Bookings per city</div><div id="perCity" class="mt-2 text-sm"></div></div>
+      </div>
+
+      <div id="groupsContainer" class="space-y-4 mt-6"></div>
+    </div>
+  </main>
+
+  <!-- Booking Details Modal -->
+  <div id="bookingModal" class="fixed inset-0 hidden items-center justify-center bg-black/40 z-50 p-4" onclick="if(event.target === this) closeBookingModal()">
+    <div class="bg-white rounded-2xl w-full max-w-2xl shadow-lg overflow-hidden relative" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between p-4 border-b">
+        <div>
+          <div class="font-bold text-lg">Booking Details</div>
+          <div id="modalBookingId" class="text-sm text-slate-500"></div>
+        </div>
+        <button onclick="closeBookingModal()" class="px-3 py-2 rounded-md border">Close</button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <div class="text-xs text-slate-500">Hotel</div>
+            <div id="modalHotel" class="font-semibold text-slate-800 mt-1"></div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">Room Type</div>
+            <div id="modalRoomType" class="font-semibold text-slate-800 mt-1"></div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">Guest Name</div>
+            <div id="modalGuestName" class="font-semibold text-slate-800 mt-1"></div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">Email</div>
+            <div id="modalEmail" class="font-semibold text-slate-800 mt-1"></div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">Check-in Date</div>
+            <div id="modalCheckin" class="font-semibold text-slate-800 mt-1"></div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">Check-out Date</div>
+            <div id="modalCheckout" class="font-semibold text-slate-800 mt-1"></div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">Nights</div>
+            <div id="modalNights" class="font-semibold text-slate-800 mt-1"></div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-500">Guests</div>
+            <div id="modalGuests" class="font-semibold text-slate-800 mt-1"></div>
+          </div>
+        </div>
+        <div class="border-t pt-4">
+          <div class="text-xs text-slate-500">Total Amount</div>
+          <div id="modalTotal" class="text-2xl font-bold text-indigo-700 mt-1"></div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">Status</div>
+          <div id="modalStatus" class="font-semibold text-slate-800 mt-1"></div>
+        </div>
+        <div>
+          <div class="text-xs text-slate-500">Booking Date</div>
+          <div id="modalCreatedAt" class="font-semibold text-slate-800 mt-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="mt-12 py-6 text-center muted border-t">© 2025 SMART STAY</footer>
+
+  <script type="module">
+    import { getBookings, deleteBooking } from './js/api.js';
+
+    const API_BASE = window.location.origin.includes("localhost")
+      ? "http://127.0.0.1:5000/api"
+      : "/api";
+
+    function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+    function fmtINR(v){ if (v==null) return '₹0'; const n = typeof v==='number'? v: Number(String(v).replace(/[^0-9.-]/g,'')); return isNaN(n)? String(v) : '₹'+n.toLocaleString('en-IN'); }
+
+    // Authentication functions
+    async function checkAuth() {
+      try {
+        const res = await fetch(`${API_BASE}/auth/check`, {
+          credentials: 'include' // Important for session cookies
+        });
+        const data = await res.json();
+        return data.authenticated === true;
+      } catch (e) {
+        console.error('Auth check failed', e);
+        return false;
+      }
+    }
+
+    async function login(username, password) {
+      try {
+        const res = await fetch(`${API_BASE}/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include', // Important for session cookies
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (res.ok) {
+          return { success: true, data };
+        } else {
+          return { success: false, error: data.error || 'Login failed' };
+        }
+      } catch (e) {
+        return { success: false, error: 'Network error. Please try again.' };
+      }
+    }
+
+    async function logout() {
+      try {
+        await fetch(`${API_BASE}/auth/logout`, {
+          method: 'POST',
+          credentials: 'include'
+        });
+      } catch (e) {
+        console.error('Logout error', e);
+      }
+    }
+
+    function showLoginSection() {
+      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('bookingsSection').classList.add('hidden');
+    }
+
+    function showBookingsSection(username) {
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('bookingsSection').classList.remove('hidden');
+      if (username) {
+        document.getElementById('adminUsername').textContent = username;
+      }
+    }
+
+    // Load bookings from API first, fallback to localStorage only on error
+    async function loadBookings(){
+      try {
+        const bookings = await getBookings();
+        if (Array.isArray(bookings)) {
+          // Return API bookings even if empty (means no bookings in database)
+          // Merge with localStorage bookings for backward compatibility
+          const localBookings = loadBookingsFromLocal();
+          // Combine both, but prioritize API bookings (database)
+          const apiIds = new Set(bookings.map(b => b.id));
+          const localOnly = localBookings.filter(b => !apiIds.has(b.id));
+          return [...bookings, ...localOnly];
+        }
+        // If response is not an array, fallback to localStorage
+        return loadBookingsFromLocal();
+      } catch (error) {
+        // Check if it's an authentication error
+        if (error.message && error.message.includes('401')) {
+          // User is not authenticated, show login
+          showLoginSection();
+          return [];
+        }
+        console.warn('Failed to load bookings from API, using localStorage fallback', error);
+        return loadBookingsFromLocal();
+      }
+    }
+
+    function loadBookingsFromLocal(){
+      try{ 
+        return JSON.parse(localStorage.getItem('ss_bookings')||'[]');
+      } catch(e){
+        return [];
+      }
+    }
+
+    function saveBookings(arr){ localStorage.setItem('ss_bookings', JSON.stringify(arr)); }
+
+    // Store bookings in memory for cancel/view operations
+    let currentBookings = [];
+
+    function render(bookings){
+      currentBookings = bookings || [];
+      const arr = currentBookings;
+      document.getElementById('totalCount').textContent = arr.length;
+      const revenue = arr.reduce((s,b)=> s + (Number(b.total)||0),0);
+      document.getElementById('totalRevenue').textContent = fmtINR(revenue);
+
+      const per = {};
+      arr.forEach(b=>{ const city = (b.hotel||'').split(' - ')[0] || 'Unknown'; per[city] = (per[city]||0)+1; });
+      const cities = ['Mumbai','Delhi','Bengaluru','Indore'];
+      const perEl = document.getElementById('perCity'); perEl.innerHTML = '';
+      cities.forEach(c=>{ const d = document.createElement('div'); d.innerHTML = `<strong>${escapeHtml(c)}</strong>: ${per[c]||0}`; perEl.appendChild(d); });
+
+      const groups = {};
+      arr.forEach(b=>{ const city = (b.hotel||'').split(' - ')[0] || 'Unknown'; groups[city] = groups[city]||[]; groups[city].push(b); });
+
+      const container = document.getElementById('groupsContainer'); container.innerHTML = '';
+      if (arr.length===0){ container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center shadow">No bookings yet. <a href="index.html" class="text-indigo-600">Explore hotels</a></div>`; return; }
+
+      Object.keys(groups).sort().forEach(city => {
+        const list = groups[city];
+        const header = document.createElement('div');
+        header.className = 'group-header';
+        header.innerHTML = `<div class="font-semibold">${escapeHtml(city)}</div><div class="text-sm muted">${list.length} booking(s)</div>`;
+        container.appendChild(header);
+
+        list.forEach(b => {
+          const card = document.createElement('div'); card.className='bg-white p-4 rounded-2xl shadow flex items-center justify-between';
+          const left = document.createElement('div'); left.innerHTML = `<div class="font-semibold">${escapeHtml(b.hotel)}</div><div class="text-sm muted">Guest: <strong>${escapeHtml(b.guestName||'-')}</strong></div><div class="text-sm muted">Dates: ${escapeHtml(b.start||'-')} → ${escapeHtml(b.end||'-')} (${escapeHtml(String(b.nights||'-'))} nights)</div>`;
+          const right = document.createElement('div'); right.innerHTML = `<div class="text-xl font-bold text-indigo-700">${fmtINR(b.total)}</div><div class="mt-2"><button onclick="viewBooking('${escapeHtml(b.id)}')" class="px-3 py-1 rounded-md border text-sm">View</button> <button onclick="cancelBooking('${escapeHtml(b.id)}')" class="px-3 py-1 rounded-md border text-sm">Cancel</button></div>`;
+          card.appendChild(left); card.appendChild(right); container.appendChild(card);
+        });
+      });
+    }
+
+    window.viewBooking = function(id){
+      const b = currentBookings.find(x=>x.id===id);
+      if(!b){ alert('Booking not found'); return; }
+      
+      // Populate modal with booking details
+      document.getElementById('modalBookingId').textContent = `Booking ID: ${escapeHtml(b.id)}`;
+      document.getElementById('modalHotel').textContent = escapeHtml(b.hotel || '-');
+      document.getElementById('modalRoomType').textContent = escapeHtml((b.room || '').charAt(0).toUpperCase() + (b.room || '').slice(1) || '-');
+      document.getElementById('modalGuestName').textContent = escapeHtml(b.guestName || '-');
+      document.getElementById('modalEmail').textContent = escapeHtml(b.guestEmail || '-');
+      document.getElementById('modalCheckin').textContent = escapeHtml(b.start || '-');
+      document.getElementById('modalCheckout').textContent = escapeHtml(b.end || '-');
+      document.getElementById('modalNights').textContent = escapeHtml(String(b.nights || '-'));
+      document.getElementById('modalGuests').textContent = `${escapeHtml(String(b.guests || 1))} guest${(b.guests || 1) > 1 ? 's' : ''}`;
+      document.getElementById('modalTotal').textContent = fmtINR(b.total || 0);
+      document.getElementById('modalStatus').textContent = escapeHtml(b.status || 'Confirmed');
+      
+      // Format created date
+      let createdAt = '-';
+      if (b.createdAt) {
+        try {
+          const date = new Date(b.createdAt);
+          createdAt = date.toLocaleString('en-IN', { 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        } catch(e) {
+          createdAt = b.createdAt;
+        }
+      }
+      document.getElementById('modalCreatedAt').textContent = createdAt;
+      
+      // Show modal
+      const modal = document.getElementById('bookingModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    };
+
+    function closeBookingModal(){
+      const modal = document.getElementById('bookingModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+    window.closeBookingModal = closeBookingModal;
+
+    window.cancelBooking = async function(id){
+      if(!confirm('Are you sure you want to cancel this booking?')) return;
+      
+      const booking = currentBookings.find(x=>x.id===id);
+      if(!booking) {
+        alert('Booking not found');
+        return;
+      }
+      
+      // Try to delete from backend if it's a database booking
+      if (booking.status && !booking.status.includes('local')) {
+        try {
+          await deleteBooking(id);
+          // Also remove from localStorage if it exists there
+          const localBookings = loadBookingsFromLocal();
+          const filtered = localBookings.filter(x=>x.id!==id);
+          saveBookings(filtered);
+        } catch(e) {
+          console.error('Failed to cancel booking from backend', e);
+          // Check if it's an authentication error
+          if (e.message && e.message.includes('401')) {
+            alert('Session expired. Please login again.');
+            showLoginSection();
+            return;
+          }
+          alert('Failed to cancel booking: ' + (e.message || 'Unknown error'));
+          return;
+        }
+      } else {
+        // Remove from localStorage only
+        const localBookings = loadBookingsFromLocal();
+        const filtered = localBookings.filter(x=>x.id!==id);
+        saveBookings(filtered);
+      }
+      
+      // Reload bookings from API/localStorage
+      const bookings = await loadBookings();
+      render(bookings);
+      alert('Booking cancelled successfully');
+    };
+
+    document.getElementById('clearAll').addEventListener('click', async ()=>{
+      if(!confirm('Clear all bookings from localStorage? (This will not delete database bookings)')) return; 
+      localStorage.removeItem('ss_bookings'); 
+      const bookings = await loadBookings();
+      render(bookings);
+    });
+    
+    document.getElementById('exportCsv').addEventListener('click', ()=>{
+      const arr = currentBookings; 
+      if (!arr.length) return alert('No bookings');
+      const cols = ['id','hotel','room','start','end','nights','guests','guestName','guestEmail','total','status','createdAt'];
+      const rows = arr.map(x=>cols.map(c=>`"${(x[c]||'').toString().replace(/"/g,'""')}"`).join(','));
+      const csv = cols.join(',') + '\n' + rows.join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download='smartstay_bookings.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    // Login form handler
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value.trim();
+      const errorEl = document.getElementById('loginError');
+      
+      errorEl.classList.add('hidden');
+      
+      if (!username || !password) {
+        errorEl.textContent = 'Please enter both username and password';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      const result = await login(username, password);
+      if (result.success) {
+        showBookingsSection(result.data.username);
+        // Load bookings after successful login
+        const bookings = await loadBookings();
+        render(bookings);
+      } else {
+        errorEl.textContent = result.error || 'Invalid credentials';
+        errorEl.classList.remove('hidden');
+      }
+    });
+
+    // Logout handler
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      if (confirm('Are you sure you want to logout?')) {
+        await logout();
+        showLoginSection();
+        // Clear form
+        document.getElementById('loginForm').reset();
+        document.getElementById('loginError').classList.add('hidden');
+      }
+    });
+
+    // Load and render bookings on page load (only if authenticated)
+    window.addEventListener('DOMContentLoaded', async ()=>{
+      const isAuthenticated = await checkAuth();
+      if (isAuthenticated) {
+        // Get username from auth check
+        try {
+          const res = await fetch(`${API_BASE}/auth/check`, { credentials: 'include' });
+          const data = await res.json();
+          showBookingsSection(data.username || 'Admin');
+        } catch (e) {
+          showBookingsSection('Admin');
+        }
+        const bookings = await loadBookings();
+        render(bookings);
+      } else {
+        showLoginSection();
+      }
+    });
+  </script>
+</body>
+</html>
